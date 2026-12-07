@@ -3,7 +3,10 @@
 //! app id in the libraries' manifests); an icon Steam keeps in steam\games that went missing is fetched again from
 //! Steam's CDN.
 
-use std::path::{Path, PathBuf};
+use std::{
+    os::windows::ffi::OsStrExt,
+    path::{Path, PathBuf},
+};
 
 use crate::{net, util};
 
@@ -105,6 +108,36 @@ fn new_icon(steam: &Path, libs: &[PathBuf], appid: &str, old: &str) -> Option<Pa
     None
 }
 
+/// Explorer keeps a shortcut's old picture in its icon cache until told that this very file changed. Worse, a path it
+/// once failed to read (a game still being copied to its new disk) stays cached as «no icon»: that entry of the system
+/// image list is marked changed (SHCNE_UPDATEIMAGE), then each shortcut, the folders that hold them and the associations
+/// are named to Explorer.
+fn refresh(files: &[(PathBuf, String)]) {
+    use windows::Win32::UI::Shell::{SHCNE_ASSOCCHANGED, SHCNE_UPDATEDIR, SHCNE_UPDATEIMAGE, SHCNE_UPDATEITEM, SHCNF_DWORD, SHCNF_IDLIST, SHCNF_PATHW, SHChangeNotify, Shell_GetCachedImageIndexW};
+    let wide = |p: &Path| p.as_os_str().encode_wide().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    for (f, icon) in files {
+        let wi = wide(Path::new(icon));
+        let img = unsafe { Shell_GetCachedImageIndexW(windows::core::PCWSTR(wi.as_ptr()), 0, 0) };
+        if img >= 0 {
+            let idx = img as u32;
+            unsafe { SHChangeNotify(SHCNE_UPDATEIMAGE, SHCNF_DWORD, Some(&idx as *const u32 as *const _), None) };
+        }
+        let w = wide(f);
+        unsafe { SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, Some(w.as_ptr() as *const _), None) };
+        if let Some(d) = f.parent()
+            && !dirs.iter().any(|x| x == d)
+        {
+            dirs.push(d.to_path_buf());
+        }
+    }
+    for d in &dirs {
+        let w = wide(d);
+        unsafe { SHChangeNotify(SHCNE_UPDATEDIR, SHCNF_PATHW, Some(w.as_ptr() as *const _), None) };
+    }
+    unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
+}
+
 /// Gives broken Steam shortcuts their icon back.
 pub fn fix() -> Report {
     run(false)
@@ -113,6 +146,7 @@ pub fn fix() -> Report {
 /// `dry`: only says what would change (and prints it), no shortcut is written and nothing is downloaded.
 fn run(dry: bool) -> Report {
     let mut rep = Report { fixed: 0, lost: 0 };
+    let mut changed: Vec<(PathBuf, String)> = Vec::new();
     let Some(steam) = steam_dir() else { return rep };
     let libs = libraries(&steam);
     for dir in shortcut_dirs() {
@@ -152,6 +186,7 @@ fn run(dry: bool) -> Report {
                     }
                     if std::fs::write(&path, out).is_ok() {
                         rep.fixed += 1;
+                        changed.push((path.clone(), p.clone()));
                     } else {
                         rep.lost += 1;
                     }
@@ -161,8 +196,7 @@ fn run(dry: bool) -> Report {
         }
     }
     if rep.fixed > 0 {
-        // Explorer reads the icons anew
-        unsafe { windows::Win32::UI::Shell::SHChangeNotify(windows::Win32::UI::Shell::SHCNE_ASSOCCHANGED, windows::Win32::UI::Shell::SHCNF_IDLIST, None, None) };
+        refresh(&changed);
     }
     crate::logf!("steam icons: {} fixed, {} without their game", rep.fixed, rep.lost);
     rep
