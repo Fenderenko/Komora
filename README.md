@@ -54,7 +54,7 @@ itself.
   codes are copied by a click; serial numbers show on demand.
 - **A library of apps and links.** Paste a GitHub, GitLab or Codeberg repository or any link (Ctrl+V or drag it into the window) — Komora
   fetches the name, the app's own icon, the description and the README. The library is a table — source, version,
-  update state, signature, the kit — with a filter; check several to update, group, share or remove them. Groups in the
+  update state, the kit — with a filter; check several to update, group, share or remove them. Groups in the
   sidebar (drag apps onto them), tags, notes; dead links are marked.
 - **Installs and updates from releases.** GitHub, GitLab and Codeberg: The right file for this PC (architecture, installer or portable),
   checksum and signature checks, silent setups (Inno Setup, NSIS, MSI, WiX), your own folder for setups and portable
@@ -99,7 +99,7 @@ Rust stable with the MSVC toolchain. The page of the window (`web/`) and its fon
 
 ## Status
 
-1.3.3 — a new look: «Home», the library as a table, «Catalog», «This PC and tweaks» in one place. Tried for real: the library, GitHub search, update checks, portable installs, My kit, the bundle zip with
+1.3.4 — a new look, simplified: «Home», the library as a table, «Catalog», «This PC and tweaks» in one place. Tried for real: the library, GitHub search, update checks, portable installs, My kit, the bundle zip with
 settings backups, the title bar, the hardware details, finding installed programs of Picks and installing
 them through winget, the device charge in the tray (Bluetooth headphones and keyboards, a Logitech mouse on its
 receiver and cable, an ATK mouse next to it). Not yet tried on real systems: setups of every kind, updates and

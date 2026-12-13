@@ -185,6 +185,8 @@ Object.assign(EN, {
   'Показувати програми з добірки в «Усі» й групах': 'Show the picks in “All” and the groups',
   'Ховати програми з добірки з «Усі» й груп': 'Hide the picks from “All” and the groups',
   'Видавець': 'Publisher',
+  'Версія у winget': 'Version in winget',
+  'winget не пропонує свою версію як оновлення: програма оновлюється сама, і її нумерація може відрізнятися від пакета winget.': 'winget does not offer its version as an update: the program updates itself, and its numbering may differ from the winget package.',
   'Версія': 'Version',
   'Усі зміни': 'All changes',
   '$1 працює: закрий програму й онови ще раз': '$1 is running: close it and update again',
@@ -667,6 +669,16 @@ Object.assign(EN, {
   'тека в хмарі': 'cloud folder',
   'у треї': 'in the tray',
   'усього': 'in all',
+  'Залізо, виправлення й твіки Windows': 'Hardware, fixes and Windows tweaks',
+  'На інший ПК чи після перевстановлення Windows': 'To another PC or after reinstalling Windows',
+  'Перевірені програми, ставляться через winget': 'Proven apps, installed through winget',
+  'Підпис, SHA-256 і VirusTotal перевіряються перед кожним встановленням': 'The signature, SHA-256 and VirusTotal are checked before every install',
+  'Твої програми й посилання': 'Your apps and links',
+  'Що ставити на новому чи перевстановленому ПК': 'What to install on a new or reinstalled PC',
+  'заряджається': 'charging',
+  'нових': 'new',
+  'Залізо': 'Hardware',
+  'Виправлення': 'Fixes',
 });
 UK_ERR.push(
   [/^no file for Windows on the page$/, 'На сторінці немає файлу для Windows'],
@@ -932,7 +944,7 @@ function listModel() {
   if (sortBy === 'group' && !view.startsWith('g:') && groups().length) {
     const out = [];
     // inside a group the sources get their own small headings when there are more than one
-    const parts = list => (new Set(list.map(SRC)).size < 2 ? list : [0, 1, 2].flatMap(k => { const p = list.filter(x => SRC(x) === k); return p.length ? [{ title: t(SRC_TITLE[k]), count: p.length, sub: true }, ...p] : []; }));
+    const parts = list => list;
     for (const g of groups()) {
       const in_ = a.filter(x => x.groups.includes(g.id));
       if (in_.length) out.push({ title: g.name, color: g.color, icon: g.icon, grp: true }, ...parts(in_));
@@ -1057,12 +1069,12 @@ function renderNav() {
   let h = `<div class="nsec">${t('Головне меню')}</div>`;
   h += n('home', 'home', t('Головна'));
   h += `<div class="n kitnav ${tool === 'kit' ? 'on' : ''}" data-view="kit" data-kitdrop="1" title="${esc(t('Перетягни сюди програми, щоб додати їх у набір'))}">${ic('kit')}<span class="nm">${t('Мій набір')}</span>${cnt(kitApps.length ? `${kitApps.filter(x => x.inst).length}/${kitApps.length}` : '')}</div>`;
-  h += n('pc', 'pc', t('Каталог'), news ? `<span title="${esc(t('Нове від авторів, за якими стежиш'))}">${badge(news)}</span>` : '');
+  h += n('pc', 'pc', t('Каталог'));
   h += n('all', 'box', t('Бібліотека програм'), cnt(a.length));
   h += n('updates', 'download', t('Оновлення'), badge(updCount(), 'warn'));
   h += `<div class="nsec">${t('Система та дані')}</div>`;
   h += n('tweaks', 'tool', t('Цей ПК і твіки'), badge(S.resets, 'warn'));
-  h += n('newpc', 'cloud', t('Перенесення і синхронізація'), st.err ? `<span class="cnt" style="color:var(--err)">${ic('warn')}</span>` : '');
+  h += n('newpc', 'cloud', t('Перенесення'), st.err ? `<span class="cnt" style="color:var(--err)">${ic('warn')}</span>` : '');
   h += `<div class="nh ${fold.groups ? 'fold' : ''}" data-fold="groups"><span class="t">${t('Групи')}</span><button data-act="newGroup" title="${esc(t('Нова група'))}">${ic('add')}</button><i class="i chev">${I.chevD}</i></div>`;
   if (!fold.groups) {
     for (const g of groups())
@@ -1360,7 +1372,7 @@ function rowHtml(a, mode = 'lib') {
   const cls = `r ${a.id === cursor ? 'on' : ''} ${multi.has(a.id) ? 'multi' : ''}`;
   if (mode === 'lib') {
     const more = `<button class="btn sm ico flat" data-act="rowMenu" data-id="${esc(a.id)}" title="${esc(t('Ще'))}">${ic('more')}</button>`;
-    return `<div class="${cls} trow" data-id="${esc(a.id)}" draggable="true"><button class="cbx ${multi.has(a.id) ? 'on' : ''}" data-act="rowPick" data-id="${esc(a.id)}" title="${esc(t('Вибрати'))}">${ic('check')}</button><div class="c-name">${iconHtml(a)}<div class="tx"><div class="nm"><span>${esc(a.name)}</span>${srcPill(a)}${pills}</div><div class="ds">${rowDesc(a)}</div></div></div><div class="c-ver mono">${verCell(a)}</div><div class="c-st">${stateCell(a)}</div><div class="c-sig">${sigCell(a)}</div><div class="c-kit">${kit}</div><div class="acts2">${act}${more}</div>${bar}</div>`;
+    return `<div class="${cls} trow" data-id="${esc(a.id)}" draggable="true"><button class="cbx ${multi.has(a.id) ? 'on' : ''}" data-act="rowPick" data-id="${esc(a.id)}" title="${esc(t('Вибрати'))}">${ic('check')}</button><div class="c-name">${iconHtml(a)}<div class="tx"><div class="nm"><span>${esc(a.name)}</span>${srcPill(a)}${pills}</div><div class="ds">${rowDesc(a)}</div></div></div><div class="c-ver mono">${verCell(a)}</div><div class="c-st">${stateCell(a)}</div><div class="c-kit">${kit}</div><div class="acts2">${act}${more}</div>${bar}</div>`;
   }
   return `<div class="${cls}" data-id="${esc(a.id)}" draggable="true">${iconHtml(a)}<div class="tx"><div class="nm"><span>${esc(a.name)}</span>${pills}</div><div class="ds">${rowDesc(a)}</div></div><div class="meta">${rowMeta(a)}</div><div class="acts2">${act}${kit}</div>${bar}</div>`;
 }
@@ -1385,16 +1397,6 @@ function stateCell(a) {
   if (a.inst) return `<span class="stp ok">${t('Актуально')}</span>`;
   return `<span class="stp">${t('не встановлено')}</span>`;
 }
-/** The signature column: Authenticode and VirusTotal of the installed file. */
-function sigCell(a) {
-  const i = a.inst;
-  if (!i || a.kind === 'winget') return '<span class="m">—</span>';
-  const vt = i.vt === 'done' ? ` <span class="mono ${i.vtHits ? 'errc' : 'okc'}">VT ${i.vtHits}/${i.vtTotal}</span>` : '';
-  if (i.signed === 'trusted') return `<span class="okc" title="${esc(i.signer || '')}">${ic('shield')} ${t('підписано')}</span>${vt}`;
-  if (i.signed === 'bad') return `<span class="errc">${ic('warn')} ${t('пошкоджений підпис')}</span>${vt}`;
-  if (i.signed === 'unsigned') return `<span class="m">${t('без підпису')}</span>${vt}`;
-  return vt || '<span class="m">—</span>';
-}
 
 const layout = 'list';
 /** One row of filters over the library; the layout and the sort on the right. */
@@ -1413,11 +1415,11 @@ function libToolbar() {
   const instF = instFilterOf();
   const inst = a.filter(x => INSTALLABLE(x) && x.inst).length, notInst = a.filter(x => INSTALLABLE(x) && !x.inst).length;
   h += `<div class="seg ist">${[['on', 'Встановлені', inst], ['off', 'Не встановлені', notInst]].map(([k, l, c]) => `<button class="${instF === k ? 'on' : ''}" data-act="instFilter" data-f="${k}" title="${esc(t(instF === k ? 'Показати всі' : l))}">${t(l)}<span class="mono">${c}</span></button>`).join('')}</div>`;
+  const tags = allTags();
+  if (tags.length) h += `<button class="fchip pick ${view.startsWith('tag:') ? 'on' : ''}" data-act="tagPick">${ic('tag')}${esc(view.startsWith('tag:') ? viewTitle() : t('Тег'))}${ic('chevD')}</button>`;
   if (a.some(x => x.kind === 'winget')) h += `<button class="btn ico flat ${hidePicks ? 'on' : ''}" data-act="hidePicks" title="${esc(t(hidePicks ? 'Показувати програми з добірки в «Усі» й групах' : 'Ховати програми з добірки з «Усі» й груп'))}">${ic('eyeOff')}</button>`;
   h += `<button class="btn ico flat" data-act="sort" title="${esc(t({ name: 'За назвою', group: 'За групами', added: 'Нещодавно додані' }[sortBy]))}">${ic('sort')}</button>`;
   h += '</div>';
-  const tags = allTags();
-  if (tags.length) h += `<div class="lrow2"><span class="lk">${t('Теги')}</span><div class="gstrip">${tags.slice(0, 24).map(([tg, c]) => `<button class="tchip ${view === 'tag:' + tg ? 'on' : ''}" data-view="${view === 'tag:' + tg ? 'all' : 'tag:' + esc(tg)}">#${esc(tg)} <span class="mono">${c}</span></button>`).join('')}</div></div>`;
   return h + '</div>';
 }
 function listPage() {
@@ -1428,23 +1430,11 @@ function listPage() {
   let h = '<div class="page wide lib">';
   const acts = `<button class="btn" data-act="importMenu">${ic('importI')} ${t('Імпорт')}</button><button class="btn acc" data-act="addNew">${ic('add')} ${t('Додати програму чи посилання')}</button>`;
   if (inGroup) h += phead(`<span class="ghm">${groupMark(groups().find(g => g.id === view.slice(2)) || {})}</span>${esc(viewTitle())}`, `${t('Група')} · <span class="mono">${items.length}</span>`, `${groupHeadKit(view.slice(2))}<button class="btn" data-act="addToGroupPick">${ic('add')} ${t('Додати в цю групу')}</button><button class="btn ico" data-act="groupCtx" title="${esc(t('Група'))}">${ic('more')}</button>`, t('Бібліотека програм'));
-  else h += phead(`${t('Бібліотека програм')} <span class="hcount mono">${a.length}</span>`, t('Твої програми й посилання: Komora ставить їх, оновлює й переносить на новий ПК'), acts);
-  if (!inGroup) {
-    const inst = a.filter(x => x.inst);
-    const kitN = a.filter(x => x.kit && KITABLE(x)).length;
-    const signed = inst.filter(x => x.inst.signed === 'trusted').length;
-    const src = [['GitHub', a.filter(x => x.kind === 'github' || x.kind === 'page').length], [t('Добірка'), a.filter(x => x.kind === 'winget').length], [t('Посилання'), a.filter(x => x.kind === 'link').length]];
-    h += `<div class="stats">
-      <button class="stat" data-view="updates"><span class="sk">${t('Потребують оновлення')}${ic('download')}</span><span class="sv mono ${S.updates.length ? 'warnc' : ''}">${S.updates.length}</span></button>
-      <button class="stat" data-view="kit"><span class="sk">${t('У моєму наборі')}${ic('kit')}</span><span class="sv mono">${kitN}<small>/ ${a.length}</small></span></button>
-      <div class="stat"><span class="sk">${t('Перевірений підпис')}${ic('shield')}</span><span class="sv mono okc">${signed}<small>/ ${inst.length} ${t('встановлених')}</small></span></div>
-      <div class="stat"><span class="sk">${t('Джерела')}${ic('layers')}</span><span class="srcs">${src.map(([k, n]) => `<span class="mono"><b>${n}</b> ${esc(k)}</span>`).join('')}</span></div>
-    </div>`;
-  }
+  else h += phead(`${t('Бібліотека програм')} <span class="hcount mono">${a.length}</span>`, t('Твої програми й посилання'), acts);
   h += libToolbar();
   if (!items.length) return h + emptyView() + '</div>';
   const allOn = items.length && items.every(x => multi.has(x.id));
-  h += `<div class="list ltable"><div class="thead"><button class="cbx ${allOn ? 'on' : ''}" data-act="pickAll" title="${esc(t('Вибрати всі'))}">${ic('check')}</button><span>${t('Назва й джерело')}</span><span class="c-ver">${t('Версія')}</span><span class="c-st">${t('Стан')}</span><span class="c-sig">${t('Підпис')}</span><span>${t('Набір')}</span><span class="rt">${t('Дії')}</span></div>`;
+  h += `<div class="list ltable"><div class="thead"><button class="cbx ${allOn ? 'on' : ''}" data-act="pickAll" title="${esc(t('Вибрати всі'))}">${ic('check')}</button><span>${t('Назва й джерело')}</span><span class="c-ver">${t('Версія')}</span><span class="c-st">${t('Стан')}</span><span>${t('Набір')}</span><span class="rt">${t('Дії')}</span></div>`;
   for (const x of listModel()) h += x.id ? rowHtml(x) : `<div class="gt ${x.sub ? 'sub' : ''}">${x.grp ? groupMark(x) : ''}${esc(x.title)}${x.count ? `<span class="mono">${x.count}</span>` : ''}</div>`;
   h += `</div><div class="lfoot m mono">${t('Показано')} ${items.length} / ${a.length}</div>`;
   if (multi.size) {
@@ -1470,7 +1460,7 @@ let wgAsked = false;
 let pickCat = store.get('pickCat', '');
 const WG_ICON = { hw: 'pc', games: 'play', chat: 'note', media: 'video', tools: 'tool', web: 'globe', runtime: 'box' };
 // the dashboard's memory, video memory and disks: read again every 3 s while it is on screen
-setInterval(() => { if (S && view === 'tweaks' && !page && document.visibilityState === 'visible') post({ t: 'sysLive' }); }, 3000);
+setInterval(() => { if (S && view === 'tweaks' && tweakTab === 'hw' && !page && document.visibilityState === 'visible') post({ t: 'sysLive' }); }, 3000);
 /** What winget tells about each package (`winget show`), asked once per run. */
 const wgInfo = {};
 /** Upkeep of «Tweaks»: { sizes: {shader, temp} }; null — not asked yet. */
@@ -1600,22 +1590,26 @@ function wgAppPage(a) {
   if (!b && isUpd(a)) act = `<button class="btn upd" data-act="installId" data-id="${esc(a.id)}">${ic('download')} ${t('Оновити')}</button>`;
   else if (!b && !a.inst) act = `<span class="split"><button class="btn acc" data-act="installId" data-id="${esc(a.id)}">${ic('download')} ${t('Встановити')}</button><button class="btn acc ico" data-act="wgInstallTo" data-id="${esc(a.repo)}" title="${esc(t('Встановити в…'))}">${ic('chevD')}</button></span>`;
   if (!b && a.inst?.exe) act += `<button class="btn" data-act="launchId" data-id="${esc(a.id)}">${ic('play')} ${t('Запустити')}</button>`;
-  return `<div class="page">${crumb(a.name)}<div class="ahead">${iconHtml(a, 'lg')}<div class="tx"><h1 title="${esc(a.name)}">${esc(a.name)}</h1><div class="src mono">winget · ${esc(a.repo)}</div><div class="stl mono">${esc(st)}</div><div class="desc">${esc(t(WG_DESC[a.repo] || ''))}</div>${chipsHtml(a)}</div><div class="row" style="align-self:flex-start">${act}${wgInfo[a.repo]?.homepage ? `<button class="btn" data-act="openUrl" data-url="${esc(wgInfo[a.repo].homepage)}">${t('Сайт')} ${ic('open')}</button>` : ''}<button class="btn ico" data-act="appMore" title="${esc(t('Ще'))}">${ic('more')}</button></div></div>${b ? progHtml(b) + (b.stage === 'queued' || b.stage === 'download' ? `<div class="row" style="margin-top:6px">${cancelBtn(b.key)}</div>` : '') : ''}${wgInfoHtml(a.repo)}</div>`;
+  return `<div class="page">${crumb(a.name)}<div class="ahead">${iconHtml(a, 'lg')}<div class="tx"><h1 title="${esc(a.name)}">${esc(a.name)}</h1><div class="src mono">winget · ${esc(a.repo)}</div><div class="stl mono">${esc(st)}</div><div class="desc">${esc(t(WG_DESC[a.repo] || ''))}</div>${chipsHtml(a)}</div><div class="row" style="align-self:flex-start">${act}${wgInfo[a.repo]?.homepage ? `<button class="btn" data-act="openUrl" data-url="${esc(wgInfo[a.repo].homepage)}">${t('Сайт')} ${ic('open')}</button>` : ''}<button class="btn ico" data-act="appMore" title="${esc(t('Ще'))}">${ic('more')}</button></div></div>${b ? progHtml(b) + (b.stage === 'queued' || b.stage === 'download' ? `<div class="row" style="margin-top:6px">${cancelBtn(b.key)}</div>` : '') : ''}${wgInfoHtml(a.repo, a.inst?.version || '', isUpd(a))}</div>`;
 }
 /** What winget tells about a package: publisher, licence, date, the full description and the release notes. */
-function wgInfoHtml(pid) {
+function wgInfoHtml(pid, inst = '', upd = false) {
   const i = wgInfo[pid];
   if (i === undefined) { wgInfo[pid] = null; post({ t: 'wgShow', id: pid }); }
   if (!i) return `<div class="m" style="margin-top:16px">${t('Завантаження…')}</div>`;
   if (i.err) return '';
   const fact = (k, v) => (v ? `<div class="fact"><div class="k">${k}</div><div class="v">${v}</div></div>` : '');
   let h = '<div class="facts">';
-  h += fact(t('Версія'), esc(i.version));
+  // a program that updates itself can be ahead of winget's package, even with a smaller number (a new numbering):
+  // winget's version is then only what winget has, not an update
+  const other = inst && i.version && inst !== i.version && !upd;
+  h += fact(t(other ? 'Версія у winget' : 'Версія'), esc(i.version));
   h += fact(t('Видавець'), i.publisherUrl ? `<a data-act="openUrl" data-url="${esc(i.publisherUrl)}">${esc(i.publisher)}</a>` : esc(i.publisher));
   h += fact(t('Ліцензія'), i.licenseUrl ? `<a data-act="openUrl" data-url="${esc(i.licenseUrl)}">${esc(i.license)}</a>` : esc(i.license));
   h += fact(t('Реліз'), esc(i.date));
   h += fact(t('Встановлювач'), esc(i.type));
   h += '</div>';
+  if (other) h += `<div class="info ok" style="margin-top:10px"><span class="sign">✓</span><div class="grow"><b>${t('Встановлено')} ${esc(inst)}</b> <span class="m">${t('winget не пропонує свою версію як оновлення: програма оновлюється сама, і її нумерація може відрізнятися від пакета winget.')}</span></div></div>`;
   const tags = i.tags ? `<div class="gchips" style="margin-top:10px">${i.tags.split(', ').slice(0, 12).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : '';
   if (i.desc) h += `<div class="card" style="margin-top:16px"><h2 style="margin-bottom:8px">${t('Опис')}</h2><div class="pre">${esc(i.desc)}</div>${tags}</div>`;
   if (i.notes || i.notesUrl) h += `<div class="card" style="margin-top:8px"><h2 style="margin-bottom:8px">${t('Що нового')}</h2>${i.notes ? `<div class="pre">${esc(i.notes)}</div>` : ''}${i.notesUrl ? `<div class="row" style="margin-top:10px"><a class="alink" data-act="openUrl" data-url="${esc(i.notesUrl)}">${t('Усі зміни')} →</a></div>` : ''}</div>`;
@@ -1632,7 +1626,7 @@ function wgPickPage(pid) {
   const st = b ? stageText(b) : x.has ? x.inst || t('встановлено') : t('не встановлено');
   const act = b || x.has ? '' : `<span class="split"><button class="btn acc" data-act="wgInstall" data-id="${esc(pid)}">${ic('download')} ${t('Встановити')}</button><button class="btn acc ico" data-act="wgInstallTo" data-id="${esc(pid)}" title="${esc(t('Встановити в…'))}">${ic('chevD')}</button></span>`;
   const tile = x.icon ? picTile('icons/' + encodeURIComponent(x.icon), x.name, 'lg') : letterTile(x.name, 'lg');
-  return `<div class="page">${crumb(x.name)}<div class="ahead">${tile}<div class="tx"><h1 title="${esc(x.name)}">${esc(x.name)}</h1><div class="src mono">winget · ${esc(pid)}</div><div class="stl mono">${esc(st)}</div><div class="desc">${esc(t(WG_DESC[pid] || ''))}</div></div><div class="row" style="align-self:flex-start">${act}${i.homepage ? `<button class="btn" data-act="openUrl" data-url="${esc(i.homepage)}">${t('Сайт')} ${ic('open')}</button>` : ''}</div></div>${b ? progHtml(b) + (b.stage === 'queued' || b.stage === 'download' ? `<div class="row" style="margin-top:6px">${cancelBtn(b.key)}</div>` : '') : ''}${wgInfoHtml(pid)}</div>`;
+  return `<div class="page">${crumb(x.name)}<div class="ahead">${tile}<div class="tx"><h1 title="${esc(x.name)}">${esc(x.name)}</h1><div class="src mono">winget · ${esc(pid)}</div><div class="stl mono">${esc(st)}</div><div class="desc">${esc(t(WG_DESC[pid] || ''))}</div></div><div class="row" style="align-self:flex-start">${act}${i.homepage ? `<button class="btn" data-act="openUrl" data-url="${esc(i.homepage)}">${t('Сайт')} ${ic('open')}</button>` : ''}</div></div>${b ? progHtml(b) + (b.stage === 'queued' || b.stage === 'download' ? `<div class="row" style="margin-top:6px">${cancelBtn(b.key)}</div>` : '') : ''}${wgInfoHtml(pid, x.has ? x.inst || '' : '', !!(x.has && x.latest))}</div>`;
 }
 /** The support page of a board maker for a model (a search there when the maker has no direct link). */
 function boardUrl(maker, model) {
@@ -1655,10 +1649,9 @@ let pickQ = '';
 function pcPage() {
   const W = S.winget || { items: [] };
   if (W.avail && !W.at && !W.scanning && !wgAsked) { wgAsked = true; post({ t: 'wgScan' }); }
-  const ups = W.items.filter(x => x.has && x.latest && x.skip !== x.latest);
   const sel = [...pickSel].filter(id => W.items.some(x => x.id === id && !x.has));
-  const acts = `${W.avail ? `<button class="btn" data-act="wgScan" ${W.scanning ? 'disabled' : ''}>${ic('refresh')} ${t(W.scanning ? 'Дивлюся…' : 'Перевірити, що встановлено')}</button>` : ''}${ups.length ? `<button class="btn upd" data-act="wgUpdateAll">${ic('download')} ${t('Оновити встановлені')} (${ups.length})</button>` : ''}<button class="btn acc" data-act="pickInstall" ${sel.length ? '' : 'disabled'}>${ic('download')} ${t('Встановити вибрані')}${sel.length ? ` (${sel.length})` : ''}</button>`;
-  let h = `<div class="page wide cat">${phead(t('Каталог'), t('Перевірені програми для ПК: ставляться одним кліком і далі оновлюються з бібліотеки'), acts, `winget · ${W.items.length} ${t('програм')}`)}${reposTabs()}`;
+  const acts = W.avail ? `<button class="btn ico" data-act="wgScan" ${W.scanning ? 'disabled' : ''} title="${esc(t(W.scanning ? 'Дивлюся…' : 'Перевірити, що встановлено'))}">${ic('refresh')}</button>` : '';
+  let h = `<div class="page wide cat">${phead(t('Каталог'), t('Перевірені програми, ставляться через winget'), acts)}${reposTabs()}`;
   if (!W.avail) return h + `<div class="info warn"><span class="sign">!</span><div class="grow"><b>${t('winget не знайдено')}</b> <span class="m">${t('Він входить до «Інсталятора застосунків» (App Installer) з Microsoft Store.')}</span></div><button class="btn sm" data-act="openUrl" data-url="ms-windows-store://pdp/?productid=9NBLGGH4NNS1">${t('Відкрити в Store')}</button></div></div>`;
   if (W.err) h += `<div class="info err"><span class="sign">!</span><div class="grow"><b>winget</b> <span class="m">${esc(msg(W.err))}</span></div></div>`;
   if (!W.at && W.scanning) h += `<div class="m" style="padding:14px 4px">${t('Дивлюся, що вже встановлено…')}</div>`;
@@ -1673,7 +1666,7 @@ function pcPage() {
   if (shown.length) {
     const canSel = shown.filter(x => !x.has);
     const allOn = canSel.length && canSel.every(x => pickSel.has(x.id));
-    h += `<div class="list ltable ptable"><div class="thead"><button class="cbx ${allOn ? 'on' : ''}" data-act="pickSelAll" title="${esc(t('Вибрати всі'))}">${ic('check')}</button><span>${t('Програма / winget ID')}</span><span>${t('Категорія')}</span><span class="c-ds">${t('Опис')}</span><span>${t('Версія')}</span><span class="rt">${t('Дії')}</span></div>`;
+    h += `<div class="list ltable ptable ${pickCat ? 'onecat' : ''}"><div class="thead"><button class="cbx ${allOn ? 'on' : ''}" data-act="pickSelAll" title="${esc(t('Вибрати всі'))}">${ic('check')}</button><span>${t('Програма / winget ID')}</span>${pickCat ? '' : `<span>${t('Категорія')}</span>`}<span class="c-ds">${t('Опис')}</span><span>${t('Версія')}</span><span class="rt">${t('Дії')}</span></div>`;
     for (const x of shown) h += wgTRow(x);
     h += '</div>';
   }
@@ -1700,7 +1693,7 @@ function wgTRow(x) {
   const lib = appById('wg:' + x.id);
   const det = b && b.stage === 'download' && b.pct >= 0;
   const open = lib ? `data-open="${esc(lib.id)}"` : `data-wg="${esc(x.id)}"`;
-  return `<div class="r wg trow ${pickSel.has(x.id) ? 'multi' : ''}" ${open}>${!x.has && !b ? `<button class="cbx ${pickSel.has(x.id) ? 'on' : ''}" data-act="pickSel" data-id="${esc(x.id)}" title="${esc(t('Вибрати'))}">${ic('check')}</button>` : '<span></span>'}<div class="c-name">${wgTile(x, 'sm')}<div class="tx"><div class="nm"><span>${esc(x.name)}</span></div><div class="ds mono">${esc(x.id)}</div></div></div><div><span class="spill">${esc(t(WG_CATS[x.cat] || x.cat))}</span></div><div class="c-ds ds">${esc(t(WG_DESC[x.id] || ''))}</div><div class="c-ver mono">${wgVer(x)}</div><div class="acts2">${wgActs(x)}</div>${b ? `<span class="bar ${det ? '' : 'ind'}"><i style="width:${det ? Math.round(b.pct * 100) : 30}%"></i></span>` : ''}</div>`;
+  return `<div class="r wg trow ${pickSel.has(x.id) ? 'multi' : ''}" ${open}>${!x.has && !b ? `<button class="cbx ${pickSel.has(x.id) ? 'on' : ''}" data-act="pickSel" data-id="${esc(x.id)}" title="${esc(t('Вибрати'))}">${ic('check')}</button>` : '<span></span>'}<div class="c-name">${wgTile(x, 'sm')}<div class="tx"><div class="nm"><span>${esc(x.name)}</span></div><div class="ds mono">${esc(x.id)}</div></div></div>${pickCat ? '' : `<div><span class="spill">${esc(t(WG_CATS[x.cat] || x.cat))}</span></div>`}<div class="c-ds ds">${esc(t(WG_DESC[x.id] || ''))}</div><div class="c-ver mono">${wgVer(x)}</div><div class="acts2">${wgActs(x)}</div>${b ? `<span class="bar ${det ? '' : 'ind'}"><i style="width:${det ? Math.round(b.pct * 100) : 30}%"></i></span>` : ''}</div>`;
 }
 
 /** «My kit»: the apps that belong on every PC — how many are here, the missing in one click, what the kit does by itself. */
@@ -1753,7 +1746,7 @@ function kitPage() {
   const sub = t('Програми, посилання, автори й твіки, які повертаються одним кліком після чистої Windows чи на новому ПК.');
   const kitIds = a.filter(x => x.kit && KITABLE(x)).map(x => x.id);
   const acts = `<button class="btn" data-act="kitShare" ${kitIds.length ? '' : 'disabled'}>${ic('link')} ${t('Поділитися')}</button><button class="btn" data-act="exportKit">${ic('save')} ${t('Зберегти .zip')}</button>` + (restore.includes('id="restore"') ? '' : get) + `<button class="btn ico" data-act="kitRules" title="${esc(t('Правила набору'))}">${ic('settings')}</button>`;
-  let h = `<div class="page wide kitp">${phead(t('Мій набір'), esc(sub), acts, t('Для нового чи перевстановленого ПК'))}${restore}`;
+  let h = `<div class="page wide kitp">${phead(t('Мій набір'), t('Що ставити на новому чи перевстановленому ПК'), acts)}${restore}`;
   // readiness: what of the kit stands here, as one bar; the sync on the right
   {
     const links = a.filter(x => x.kit && x.kind === 'link').length;
@@ -1763,10 +1756,10 @@ function kitPage() {
     const st = S.sync || {};
     const where = S.cfg.syncDbx ? 'Dropbox' : S.cfg.syncGist ? 'GitHub Gist' : S.cfg.syncDir ? t('тека в хмарі') : '';
     const seg = (n, cls) => (n ? `<i class="${cls}" style="flex:${n}"></i>` : '');
-    h += `<div class="kready2"><section class="card kr1"><div class="row" style="gap:14px;align-items:flex-start"><span class="kshield">${ic('shield')}</span><div class="grow"><div class="row" style="gap:8px"><b class="kpct">${pct}% ${t('готовності')}</b>${where && !st.err ? `<span class="pill ok mono">${t('синхронізовано')}</span>` : ''}</div><div class="m">${prog.length ? `${here} ${t('із')} ${prog.length} ${t('програм набору стоять на цьому ПК')}` : t('Набір порожній')}</div></div></div>`;
-    h += `<div class="kline"><span class="m mono">${t('Склад набору')}</span><span class="m mono">${total} ${t('усього')}</span></div><div class="kbar">${seg(here, 'a')}${seg(miss.length, 'b')}${seg(tw, 'c')}${seg(links, 'd')}</div>`;
+    h += `<div class="kready2"><section class="card kr1"><div class="row" style="gap:14px;align-items:flex-start"><span class="kshield">${ic('shield')}</span><div class="grow"><div class="row" style="gap:8px"><b class="kpct">${prog.length ? `${here} / ${prog.length} ${t('встановлено')}` : t('Набір порожній')}</b>${where && !st.err ? `<span class="pill ok mono">${t('синхронізовано')}</span>` : ''}</div></div></div>`;
+    h += `<div class="kline"><span class="m mono">${t('Склад набору')}</span></div><div class="kbar">${seg(here, 'a')}${seg(miss.length, 'b')}${seg(tw, 'c')}${seg(links, 'd')}</div>`;
     h += `<div class="klegend"><span><i class="dot acc"></i>${here} ${t('встановлено')}</span><span><i class="dot"></i>${miss.length} ${t('бракує')}</span><span><i class="dot ok"></i>${esc(nwk(tw, 'tweak'))}</span><span><i class="dot" style="background:var(--mu)"></i>${esc(nwk(links, 'link'))}</span></div></section>`;
-    h += `<section class="card kr2"><div class="hk">${t('Синхронізація')}${where ? `<span class="pill mono ${st.err ? 'warn' : 'ok'}">${esc(where)}</span>` : ''}</div><div class="m">${esc(where ? st.err ? msg(st.err) : `${t('Набір і бібліотека однакові на всіх твоїх ПК')}${st.okAt ? ' · ' + ago(new Date(st.okAt * 1000).toISOString()) : ''}` : t('Синхронізацію не налаштовано — набір є лише на цьому ПК'))}</div><div class="kopts">${tgl('kitAutoUpdate', 'Оновлювати набір самі', 'Після кожної перевірки нові версії програм набору ставляться без твого кліку')}${tgl('kitAutoInstall', 'Ставити на новому ПК', 'Коли набір приходить із синхронізації чи файлу, відсутні програми встановлюються самі')}</div><button class="alink" data-view="newpc">${t('Перенесення і синхронізація')} ${ic('chevR')}</button></section></div>`;
+    h += `<section class="card kr2"><div class="hk">${t('Синхронізація')}${where ? `<span class="pill mono ${st.err ? 'warn' : 'ok'}">${esc(where)}</span>` : ''}</div><div class="m">${esc(where ? st.err ? msg(st.err) : `${t('Набір і бібліотека однакові на всіх твоїх ПК')}${st.okAt ? ' · ' + ago(new Date(st.okAt * 1000).toISOString()) : ''}` : t('Синхронізацію не налаштовано — набір є лише на цьому ПК'))}</div><button class="alink" data-view="newpc">${t('Перенесення і синхронізація')} ${ic('chevR')}</button></section></div>`;
   }
   const outGroups = groups().filter(g => groupKit(g.id).of && !groupInKit(g.id));
   // the kit's own bar: by source or by group, installed or not
@@ -1787,7 +1780,7 @@ function kitPage() {
     h += section('winget', ic('pc'), t('З добірки'), own('winget'), add('winget'), 'Порожньо — додай кнопкою +');
     h += section('link', ic('link'), t('Посилання'), own('link'), add('link'), 'Порожньо — додай кнопкою +');
   }
-  const kitBtn = (act, attr) => `<button class="ktgl on" data-act="${act}" ${attr} title="${esc(t('Прибрати з набору'))}"><span class="sw sm on"></span>${t('У наборі')}</button>`;
+  const kitBtn = (act, attr) => `<button class="btn sm ico flat kout" data-act="${act}" ${attr} title="${esc(t('Прибрати з набору'))}">${kitIconOff()}</button>`;
   h += section('author', ic('user'), t('Автори'), authors().filter(au => au.kit).filter(au => !kitQ || (au.name + au.login).toLowerCase().includes(kitQ.toLowerCase())).map(au => `<div class="kcard r" data-login="${esc(au.login)}"><div class="kc-top">${avatarHtml(au.avatar, au.login)}<div class="tx"><div class="nm"><span>${esc(au.name || au.login)}</span></div><div class="ds mono">github.com/${esc(au.login)}</div></div></div><div class="kc-chips">${au.news?.length ? `<span class="kchip acc">+${au.news.length} ${t('нових')}</span>` : ''}<span class="kchip">${esc(nwk((au.repos || []).length, 'repo'))}</span></div><div class="kc-foot"><span class="m mono">${t('Автор GitHub')}</span>${kitBtn('kitAuthor', `data-login="${esc(au.login)}"`)}</div></div>`), add('author'), 'Порожньо — додай кнопкою +');
   const tws = kitTweaks().map(id => (tweakList || []).find(x => x.id === id)).filter(Boolean);
   h += section('tweak', ic('tool'), t('Твіки'), tws.filter(x => !kitQ || tweakName(x).toLowerCase().includes(kitQ.toLowerCase())).map(x => `<div class="kcard tw-r"><div class="kc-top"><span class="ic"><i class="i">${I.tool}</i></span><div class="tx"><div class="nm"><span>${esc(tweakName(x))}</span></div><div class="ds">${esc((L === 'uk' ? x.ukD : L === 'en' ? x.enD : tx(x.ukD) ?? x.enD) || '')}</div></div></div><div class="kc-foot">${x.status === 'on' || x.status === 'already' ? `<span class="stp ok">${t('застосовано')}</span>` : `<span class="stp">${t('вимкнено')}</span>`}${kitBtn('kitTweak', `data-id="${esc(x.id)}"`)}</div></div>`), add('tweak'), 'Порожньо — додай кнопкою +');
@@ -1804,7 +1797,7 @@ function kitCard(a) {
   else if (S.cfg.kitAutoUpdate && INSTALLABLE(a)) chips.push(`<span class="kchip acc">${ic('refresh')} ${t('Оновлюється сама')}</span>`);
   if (a.backupAt) chips.push(`<span class="kchip ok">${ic('save')} ${t('Копія налаштувань')} · ${esc(ago(new Date(a.backupAt * 1000).toISOString()))}</span>`);
   const where = a.kind === 'link' ? `<span class="m mono">${esc(t({ video: 'Відео', product: 'Товар' }[a.linkKind] || 'Посилання'))}</span>` : a.inst ? `<span class="m mono">${esc(a.inst.version || verOf(a.inst.tag) || t('встановлено'))}</span>` : `<span class="warnc kmiss">${t('Не встановлено на цьому ПК')}</span>`;
-  return `<div class="kcard r ${multi.has(a.id) ? 'multi' : ''}" data-id="${esc(a.id)}" draggable="true"><div class="kc-top">${iconHtml(a)}<div class="tx"><div class="nm"><span>${esc(a.name)}</span>${a.inst ? `<span class="okc">${ic('check')}</span>` : ''}</div><div class="ds mono">${esc(src)}</div></div></div><div class="kc-chips">${chips.join('')}</div><div class="kc-foot">${where}<button class="ktgl on" data-act="kitId" data-id="${esc(a.id)}" title="${esc(t('Прибрати з набору'))}"><span class="sw sm on"></span>${t('У наборі')}</button></div></div>`;
+  return `<div class="kcard r ${multi.has(a.id) ? 'multi' : ''}" data-id="${esc(a.id)}" draggable="true"><div class="kc-top">${iconHtml(a)}<div class="tx"><div class="nm"><span>${esc(a.name)}</span>${a.inst ? `<span class="okc">${ic('check')}</span>` : ''}</div><div class="ds mono">${esc(src)}</div></div></div><div class="kc-chips">${chips.join('')}</div><div class="kc-foot">${where}<button class="btn sm ico flat kout" data-act="kitId" data-id="${esc(a.id)}" title="${esc(t('Прибрати з набору'))}">${kitIconOff()}</button></div></div>`;
 }
 /** A filter by text over names, owners and tags. */
 const libMatchQ = q => x => !q || [x.name, x.owner, x.repo, x.desc, ...(x.tags || [])].some(s => (s || '').toLowerCase().includes(q.toLowerCase()));
@@ -1825,19 +1818,12 @@ function updatesPage() {
   const a = apps();
   const upd = a.filter(isUpd);
   const c = S.cfg;
-  const sel = `<label class="sched">${ic('clock')}<span>${t('Розклад')}:</span><select class="inp" data-cfg="checkHours">${[[24, 'Щодня'], [168, 'Щотижня'], [720, 'Щомісяця'], [0, 'Вручну']].map(([v, l]) => `<option value="${v}" ${+c.checkHours === v ? 'selected' : ''}>${esc(t(l))}</option>`).join('')}</select></label>`;
   const wu = wgUpdates();
   const all = upd.length + wu.length;
+  const waiting = upd.filter(x => !busyOf(x.id)).length + wu.filter(x => !busyOf('wg:' + x.id)).length;
   const inst = a.filter(x => x.inst);
   const sub = all ? `<span class="warnc">● ${esc(nwk(all, 'upd'))}</span> · ${inst.length - upd.length} ${t('програм актуальні')}` : `<span class="okc">● ${t('Усе актуальне')}</span> · ${inst.length} ${t('програм встановлено')}`;
-  let h = `<div class="page wide updp">${phead(t('Оновлення'), sub, `<button class="btn" data-act="check" ${S.checking ? 'disabled' : ''}>${ic('refresh')} ${t(S.checking ? 'Перевіряю…' : 'Перевірити зараз')}</button>${sel}${all ? `<button class="btn upd" data-act="updateAll">${ic('download')} ${t('Оновити все')} (${all})</button>` : ''}`, esc(statusText()))}`;
-  // what Komora checks before an install, with this PC's numbers
-  {
-    const signed = inst.filter(x => x.inst.signed === 'trusted').length;
-    const vt = inst.filter(x => x.inst.vt === 'done');
-    const vtBad = vt.filter(x => x.inst.vtHits > 0).length;
-    h += `<section class="card usafe"><span class="kshield ok">${ic('shield')}</span><div class="grow"><div class="row" style="gap:8px"><b>${t('Кожен файл перевіряється перед встановленням')}</b>${vt.length ? `<span class="pill mono ${vtBad ? 'warn' : 'ok'}">VirusTotal ${vt.length - vtBad}/${vt.length}</span>` : ''}</div><div class="m">${t('Підпис Authenticode, SHA-256 проти релізу, а з ключем — VirusTotal. Файл із пошкодженим підписом не встановлюється.')}</div></div><div class="ustat"><span class="m mono">${t('Підписані')}</span><b class="mono okc">${signed}/${inst.length}</b></div><div class="ustat"><span class="m mono">VirusTotal</span><b class="mono ${c.hasVt ? 'okc' : ''}">${c.hasVt ? t('з ключем') : t('без ключа')}</b></div></section>`;
-  }
+  let h = `<div class="page wide updp">${phead(t('Оновлення'), sub, `<button class="btn" data-act="check" ${S.checking ? 'disabled' : ''}>${ic('refresh')} ${t(S.checking ? 'Перевіряю…' : 'Перевірити зараз')}</button>${waiting ? `<button class="btn upd" data-act="updateAll">${ic('download')} ${t('Оновити все')} (${waiting})</button>` : ''}`)}<div class="m uhint">${esc(statusText())} · ${t('Підпис, SHA-256 і VirusTotal перевіряються перед кожним встановленням')}</div>`;
   const running = x => { const b = busyOf(x.id); return b && !quietBusy(b); };
   const runU = upd.filter(running), runW = wu.filter(x => busyOf('wg:' + x.id));
   if (runU.length || runW.length) h += `<div class="sect">${t('Йде зараз')} · ${runU.length + runW.length}</div><div class="list ulist">${runU.map(updRow).join('')}${runW.map(x => wgRow(x, 'upd')).join('')}</div>`;
@@ -2365,7 +2351,8 @@ function authorPage() {
 let tweakList = null;
 const tweakBusy = new Set();
 /** «Tweaks» tab: "tw" — tweaks, "fix" — fixes, "run" — programs starting with Windows. */
-let tweakTab = store.get('tweakTab', 'tw') === 'fix' ? 'fix' : 'tw';
+/** The tab of «This PC and tweaks»: the hardware, the fixes, the tweaks. */
+let tweakTab = ['hw', 'fix', 'tw'].includes(store.get('tweakTab', 'hw')) ? store.get('tweakTab', 'hw') : 'hw';
 let tweakFilter = 'all';
 const TCATS = [['explorer', 'Провідник', 'folder'], ['taskbar', 'Панель завдань', 'apps'], ['start', 'Пуск і пошук', 'search'], ['privacy', 'Реклама й приватність', 'shield'], ['input', 'Миша й клавіатура', 'edit'], ['games', 'Ігри', 'play'], ['system', 'Система', 'settings'], ['custom', 'Мої твіки', 'tool']];
 function tweakName(x) {
@@ -2378,11 +2365,14 @@ function tweaksPage() {
   const isOn = x => x.status === 'on' || x.status === 'already';
   const reset = tweakList.filter(x => x.status === 'reset');
   const F = { all: () => true, on: x => x.status === 'on', reset: x => x.status === 'reset', custom: x => x.custom };
-  let h = `<div class="page wide pcp">${phead(t('Цей ПК і твіки'), t('Залізо цього ПК, виправлення в один клік і твіки Windows, які можна скасувати'), `${S.sys ? `<button class="btn" data-act="copySpecs">${ic('copy')} ${t('Скопіювати характеристики')}</button>` : ''}<button class="btn" data-act="explorer">${ic('restart')} ${t('Перезапустити Провідник')}</button>`, esc(S.pc || ''))}`;
-  h += sysCard('', true);
-  // the fixes: one click each
+  const acts = tweakTab === 'hw' ? (S.sys ? `<button class="btn" data-act="copySpecs">${ic('copy')} ${t('Скопіювати характеристики')}</button>` : '') : tweakTab === 'tw' ? `<button class="btn" data-act="explorer">${ic('restart')} ${t('Перезапустити Провідник')}</button><button class="btn acc" data-act="tweakNew">${ic('add')} ${t('Свій твік')}</button>` : '';
+  let h = `<div class="page wide pcp">${phead(t('Цей ПК і твіки'), t('Залізо, виправлення й твіки Windows'), acts)}`;
+  h += `<div class="tabs top" role="tablist">${[['hw', 'Залізо', 'pc', ''], ['fix', 'Виправлення', 'tool', ''], ['tw', 'Твіки', 'settings', S.resets ? `<span class="pill warn mono">${S.resets}</span>` : '']].map(([k, l, icon, extra]) => `<button class="${tweakTab === k ? 'on' : ''}" data-act="tweakTab" data-tab="${k}">${ic(icon)}<span>${t(l)}</span>${extra}</button>`).join('')}</div>`;
+  if (tweakTab === 'hw') return h + (sysCard('', true) || `<div class="m">${t('Дані про залізо ще збираються')}</div>`) + '</div>';
+  // the fixes: one click each, a list
+  if (tweakTab === 'fix') {
   if (toolsInfo === null) { toolsInfo = {}; post({ t: 'toolsScan' }); }
-  h += `<div class="psect"><h2 class="big">${ic('tool')} ${t('Швидкі виправлення')}</h2><span class="m">${t('Кожне — один клік; позначені admin просять дозволу Windows')}</span></div><div class="fixgrid">`;
+  h += `<div class="fixlist">`;
   if (S.steam) h += `<div class="tw tool steamfix"><i class="i">${I.pc}</i><div class="tx"><div class="nm"><span>${t('Значки ігор Steam')}</span></div><div class="d">${t('Коли гру переносять на інший диск, її ярлик на робочому столі стає білим. Komora знаходить гру в бібліотеках Steam і повертає значок.')}</div></div><button class="btn" data-act="steamIconsFix">${ic('refresh')} ${t('Повернути значки')}</button></div>`;
   {
     const sz = toolsInfo.sizes || {};
@@ -2396,11 +2386,10 @@ function tweaksPage() {
     h += fix('shield', 'Системні файли Windows', 'Перевіряє й відновлює пошкоджені файли Windows (sfc, потім DISM). Відкриється вікно з поступом; це триває 10–30 хвилин.', 'sfc', 'Перевірити', 'shield', true);
     h += tool('box', 'Тимчасові файли', 'Тимчасова тека Windows, завантаження winget і Komora старші за добу. Файли, які зараз використовуються, лишаються.', sz.temp, 'temp');
   }
-  h += '</div>';
+  return h + '</div></div>';
+  }
   // the tweak catalog
-  h += `<div class="psect"><h2 class="big">${ic('settings')} ${t('Твіки Windows')}</h2><span class="m">${t('Кожен можна скасувати — Komora пам’ятає, що було до нього.')}</span><span class="grow"></span><button class="btn acc" data-act="tweakNew">${ic('add')} ${t('Свій твік')}</button></div>`;
-  h += `<div class="guard"><i class="dot ok"></i><b>${t('Стежу за твіками')}:</b> <span class="m">${t('після кожного запуску й перевірки оновлень Komora дивиться, чи Windows не скинула їх, і пропонує повернути.')}</span></div>`;
-  h += `<div class="filters pin">${[['all', 'Усі'], ['on', 'Застосовані'], ['reset', 'Скинуті Windows'], ['custom', 'Мої']].map(([k, l]) => `<button class="fchip ${tweakFilter === k ? 'on' : ''}" data-act="tweakFilter" data-f="${k}">${ic({ all: 'apps', on: 'check', reset: 'warn', custom: 'user' }[k])}${t(l)}<span class="mono">${tweakList.filter(F[k]).length}</span></button>`).join('')}</div>`;
+  h += `<div class="filters pin">${[['all', 'Усі'], ['on', 'Застосовані'], ['reset', 'Скинуті Windows'], ['custom', 'Мої']].filter(([k]) => k !== 'custom' || tweakList.some(F.custom)).map(([k, l]) => `<button class="fchip ${tweakFilter === k ? 'on' : ''}" data-act="tweakFilter" data-f="${k}">${ic({ all: 'apps', on: 'check', reset: 'warn', custom: 'user' }[k])}${t(l)}<span class="mono">${tweakList.filter(F[k]).length}</span></button>`).join('')}</div>`;
   let sectN = 0;
   for (const [cat, title, icon] of TCATS) {
     const list = tweakList.filter(x => x.cat === cat && F[tweakFilter](x));
@@ -2509,7 +2498,7 @@ function newPcPage() {
   const offered = apps().filter(a => INSTALLABLE(a) && a.wasInstalled && !a.inst);
   const mode = c.syncDir ? 'dir' : c.syncDbx ? 'dropbox' : dbxForm ? 'dropbox' : c.syncGist ? 'gist' : 'off';
   const st = S.sync || {};
-  let h = `<div class="page narrow">${phead(t('Перенесення і синхронізація'), t('На інший ПК чи після перевстановлення Windows: синхронізація «Мого набору», файл перенесення, програми з цього ПК.'), mode !== 'off' ? `<span class="hpill ${st.err ? 'err' : 'ok'}"><i class="dot ${st.err ? 'err' : 'ok'}"></i>${esc(st.err ? t('Синхронізація не вдалася') : `${t('Синхронізовано')}${st.okAt ? ' · ' + ago(new Date(st.okAt * 1000).toISOString()) : ''}`)}</span><button class="btn acc" data-act="syncNow">${ic('refresh')} ${t('Синхронізувати зараз')}</button>` : '')}<div class="grid2 eq">`;
+  let h = `<div class="page narrow">${phead(t('Перенесення і синхронізація'), t('На інший ПК чи після перевстановлення Windows'), mode !== 'off' ? `<span class="hpill ${st.err ? 'err' : 'ok'}"><i class="dot ${st.err ? 'err' : 'ok'}"></i>${esc(st.err ? t('Синхронізація не вдалася') : `${t('Синхронізовано')}${st.okAt ? ' · ' + ago(new Date(st.okAt * 1000).toISOString()) : ''}`)}</span>` : '')}<div class="grid2 eq">`;
   // take everything to another PC
   const applied = (tweakList || []).filter(x => x.status === 'on' || x.status === 'reset').length;
   if (bkInfo === null) { bkInfo = undefined; post({ t: 'bkSize' }); }
@@ -2569,7 +2558,7 @@ function settingsPage() {
   const sel = (key, cur, opts) => `<select class="inp" data-cfg="${key}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(t(l))}</option>`).join('')}</select>`;
   const sw = (key, on) => `<span class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" data-act="cfgSw" data-key="${key}"></span>`;
   const pathRow = (title, d, val, purpose, empty, clear) => `<div class="srow col"><div><div>${title}</div><div class="d">${d}</div></div><div class="row"><span class="path ${val ? '' : 'none'}">${esc(val || empty)}</span><button class="btn" data-act="pickPath" data-purpose="${purpose}">${t('Огляд…')}</button>${clear && val ? `<button class="btn ico" data-act="cfgVal" data-key="${purpose}" data-val="" title="${esc(t('Як пропонує встановлювач'))}">${ic('x')}</button>` : ''}</div></div>`;
-  let h = `<div class="page set wide">${phead(t('Налаштування'), t('Як Komora працює на цьому ПК: перевірки, теки, вигляд, ключі й дані'), `<button class="btn acc" data-act="check" ${S.checking ? 'disabled' : ''}>${ic('refresh')} ${t('Перевірити оновлення')}</button>`, `Komora ${esc(S.ver)}`)}<div class="setcol">`;
+  let h = `<div class="page set wide">${phead(t('Налаштування'), '', `<button class="btn acc" data-act="check" ${S.checking ? 'disabled' : ''}>${ic('refresh')} ${t('Перевірити оновлення')}</button>`)}<div class="setcol">`;
   h += `<section class="card scard"><div class="sch"><span class="schi">${ic('palette')}</span><div><b>${t('Вигляд')}</b><span class="m">${t('Тема, тло й мова вікна')}</span></div></div>`;
   // the themes only: a dark or a light one is chosen with its palette at once
   const curD = dark(), curK = curD ? (c.darkLook || 'obsidian') : (c.lightLook || 'grey');
